@@ -3,67 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhyAIMat | Physical AI Engineer Coding IDE</title>
-  <meta name="description" content="AI Agent Coding IDE for GPLC, CNT materials, and Robotics simulation design.">
+  <title>PhyAIMat | Physical AI Developer IDE</title>
+  <meta name="description" content="Android Studio inspired Physical AI Coding IDE for GPLC, CNT and Robotics.">
   <link rel="stylesheet" href="index.css">
-  <!-- FontAwesome for high-quality developer icons -->
+  <!-- PWA support -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#9d4edd">
+  <!-- FontAwesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-  <!-- Upper Menu Bar -->
+  <!-- Upper Toolbar (Android Studio style) -->
   <header>
     <div class="logo-section">
       <div class="logo-icon">P</div>
       <span class="logo-text">PhyAIMat</span>
-      <span class="logo-badge">Physical AI IDE</span>
+      <span class="logo-badge">AS-Spec v1.2</span>
     </div>
     
-    <div class="menu-items">
-      <button class="menu-btn" id="menu-file">File</button>
-      <button class="menu-btn" id="menu-edit">Edit</button>
-      <button class="menu-btn" id="menu-selection">Selection</button>
-      <button class="menu-btn" id="menu-view">View</button>
-      <button class="menu-btn" id="menu-run">Run</button>
-      <button class="menu-btn" id="menu-terminal">Terminal</button>
-      <button class="menu-btn" id="menu-help">Help</button>
+    <!-- Android Studio Run/Debug Toolbar Configurations -->
+    <div class="as-toolbar-configurations">
+      <div class="toolbar-divider"></div>
+      
+      <div class="toolbar-dropdown-group">
+        <i class="fa-solid fa-cubes toolbar-icon" title="Run Configuration"></i>
+        <select class="toolbar-select" id="run-config-selector">
+          <option value="app">app (GPLC-CNT Simulation)</option>
+          <option value="isaac-sim">Isaac Sim Simulator Bridge</option>
+          <option value="compile-exe">Compile Windows .exe Target</option>
+        </select>
+      </div>
+
+      <div class="toolbar-dropdown-group">
+        <i class="fa-solid fa-mobile-screen-button toolbar-icon" title="Device Selector"></i>
+        <select class="toolbar-select" id="device-selector">
+          <option value="robot-arm">PhyAIMat Robot-Arm (API 35)</option>
+          <option value="matrix-core">Matrix Core Computer (API 36)</option>
+          <option value="muscle-chassis">GPLC Muscle Actuator (API 34)</option>
+        </select>
+      </div>
+      
+      <button class="toolbar-btn run" id="run-btn" title="Run 'app' (Shift+F10)">
+        <i class="fa-solid fa-play"></i>
+      </button>
+      
+      <button class="toolbar-btn debug" id="debug-btn" title="Debug 'app' (Shift+F9)">
+        <i class="fa-solid fa-bug"></i>
+      </button>
+
+      <button class="toolbar-btn sync" id="gradle-sync-btn" title="Sync Project with Gradle Files">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+
+      <div class="toolbar-divider"></div>
     </div>
     
+    <!-- Right side header actions (Github & Installer) -->
     <div class="status-indicators">
+      <button class="install-pwa-btn" id="install-pwa-btn" style="display: none;">
+        <i class="fa-solid fa-circle-down"></i> Install Desktop App
+      </button>
+      
       <div class="indicator" id="status-isaac">
         <span class="indicator-dot active" id="dot-isaac"></span>
-        <span>Isaac Sim: Connected</span>
+        <span>Isaac Sim: Live</span>
       </div>
-      <div class="indicator" id="status-git">
-        <i class="fa-brands fa-git-alt" style="color: #f05032;"></i>
-        <span>main</span>
-      </div>
+      
       <div class="github-section">
         <button class="github-btn" id="github-auth-btn">
-          <i class="fa-brands fa-github"></i> <span id="github-auth-text">Github Log In</span>
+          <i class="fa-brands fa-github"></i> <span id="github-auth-text">Github Sync</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- GitHub Actions exe compile notification overlay -->
+  <!-- GitHub Actions compile notification overlay -->
   <div class="gha-overlay" id="gha-runner">
     <div class="gha-spinner"></div>
     <span>GitHub Actions: Compiling <strong>robot_controller.exe</strong> ...</span>
   </div>
 
-  <!-- App Workspace Grid -->
-  <div class="app-container">
+  <!-- Main IDE Wrapper -->
+  <div class="ide-layout-container">
     
-    <!-- Left Sidebar: File Explorer & Material Configurations -->
-    <aside class="sidebar-left">
+    <!-- Left Tool Stripe (Vertical panel selectors) -->
+    <nav class="tool-stripe left-stripe">
+      <button class="stripe-btn active" id="btn-tool-project" title="Project Files">
+        <i class="fa-regular fa-folder"></i>
+        <span>Project</span>
+      </button>
+      <button class="stripe-btn" id="btn-tool-material" title="Material Synthesizer">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Material Synth</span>
+      </button>
+    </nav>
+
+    <!-- Left Tool Window Content Area -->
+    <aside class="tool-window left-window" id="left-tool-window">
       
-      <!-- File Explorer -->
-      <div class="file-explorer glass-panel">
+      <!-- Tab 1: Project Explorer (Android Studio structured) -->
+      <div class="tool-tab-content active" id="tab-content-project">
         <div class="panel-header">
-          <div class="panel-title">
-            <i class="fa-regular fa-folder-open"></i> File Explorer
-          </div>
+          <div class="panel-title"><i class="fa-solid fa-folder-tree"></i> Project Explorer</div>
           <div class="explorer-actions">
             <button class="explorer-btn" id="new-file-btn" title="New File"><i class="fa-solid fa-file-circle-plus"></i></button>
             <button class="explorer-btn" id="new-folder-btn" title="New Folder"><i class="fa-solid fa-folder-plus"></i></button>
@@ -71,63 +113,142 @@
           </div>
         </div>
         <div class="panel-content">
+          <!-- Folder structure typical to Android Studio specs -->
           <ul class="file-tree" id="file-tree-root">
-            <!-- Simulated File Tree -->
-            <li class="tree-item active" data-file="main.py">
-              <div class="tree-item-meta">
-                <i class="item-icon file-py fa-brands fa-python"></i>
-                <span class="item-name">main.py</span>
+            
+            <!-- Root Folder: app -->
+            <li class="tree-folder-group open">
+              <div class="tree-folder-header">
+                <i class="fa-solid fa-chevron-down folder-arrow"></i>
+                <i class="fa-solid fa-folder folder-icon text-yellow"></i>
+                <span>app</span>
               </div>
-              <div class="tree-item-actions">
-                <button class="delete-file-btn" data-target="main.py"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
+              <ul class="tree-folder-contents">
+                
+                <!-- Sub Folder: manifests -->
+                <li class="tree-folder-group open">
+                  <div class="tree-folder-header">
+                    <i class="fa-solid fa-chevron-down folder-arrow"></i>
+                    <i class="fa-solid fa-folder folder-icon text-yellow"></i>
+                    <span>manifests</span>
+                  </div>
+                  <ul class="tree-folder-contents">
+                    <li class="tree-item" data-file="AndroidManifest.xml">
+                      <div class="tree-item-meta">
+                        <i class="item-icon file-json fa-solid fa-file-code"></i>
+                        <span class="item-name">AndroidManifest.xml</span>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                
+                <!-- Sub Folder: gplc_cnt (Custom source folder) -->
+                <li class="tree-folder-group open">
+                  <div class="tree-folder-header">
+                    <i class="fa-solid fa-chevron-down folder-arrow"></i>
+                    <i class="fa-solid fa-folder folder-icon text-yellow"></i>
+                    <span>gplc_cnt</span>
+                  </div>
+                  <ul class="tree-folder-contents">
+                    <li class="tree-item active" data-file="MainController.py">
+                      <div class="tree-item-meta">
+                        <i class="item-icon file-py fa-brands fa-python"></i>
+                        <span class="item-name">MainController.py</span>
+                      </div>
+                      <div class="tree-item-actions">
+                        <button class="delete-file-btn" data-target="MainController.py"><i class="fa-regular fa-trash-can"></i></button>
+                      </div>
+                    </li>
+                    <li class="tree-item" data-file="MuscleActuator.gplc">
+                      <div class="tree-item-meta">
+                        <i class="item-icon file-gplc fa-solid fa-atom"></i>
+                        <span class="item-name">MuscleActuator.gplc</span>
+                      </div>
+                      <div class="tree-item-actions">
+                        <button class="delete-file-btn" data-target="MuscleActuator.gplc"><i class="fa-regular fa-trash-can"></i></button>
+                      </div>
+                    </li>
+                    <li class="tree-item" data-file="CarbonChassis.cnt">
+                      <div class="tree-item-meta">
+                        <i class="item-icon file-cnt fa-solid fa-circle-nodes"></i>
+                        <span class="item-name">CarbonChassis.cnt</span>
+                      </div>
+                      <div class="tree-item-actions">
+                        <button class="delete-file-btn" data-target="CarbonChassis.cnt"><i class="fa-regular fa-trash-can"></i></button>
+                      </div>
+                    </li>
+                    <li class="tree-item" data-file="IsaacBridge.py">
+                      <div class="tree-item-meta">
+                        <i class="item-icon file-py fa-brands fa-python"></i>
+                        <span class="item-name">IsaacBridge.py</span>
+                      </div>
+                      <div class="tree-item-actions">
+                        <button class="delete-file-btn" data-target="IsaacBridge.py"><i class="fa-regular fa-trash-can"></i></button>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                
+                <!-- Sub Folder: res (layout structures) -->
+                <li class="tree-folder-group">
+                  <div class="tree-folder-header">
+                    <i class="fa-solid fa-chevron-right folder-arrow"></i>
+                    <i class="fa-solid fa-folder folder-icon text-yellow"></i>
+                    <span>res</span>
+                  </div>
+                  <ul class="tree-folder-contents" style="display: none;">
+                    <li class="tree-folder-group">
+                      <div class="tree-folder-header">
+                        <i class="fa-solid fa-chevron-right folder-arrow"></i>
+                        <i class="fa-solid fa-folder folder-icon text-yellow"></i>
+                        <span>layout</span>
+                      </div>
+                      <ul class="tree-folder-contents" style="display: none;">
+                        <li class="tree-item" data-file="physics_settings.json">
+                          <div class="tree-item-meta">
+                            <i class="item-icon file-json fa-regular fa-file-code"></i>
+                            <span class="item-name">physics_settings.json</span>
+                          </div>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+
+              </ul>
             </li>
-            <li class="tree-item" data-file="muscle_actuator.gplc">
-              <div class="tree-item-meta">
-                <i class="item-icon file-gplc fa-solid fa-atom"></i>
-                <span class="item-name">muscle_actuator.gplc</span>
+            
+            <!-- Root Folder: Gradle Scripts -->
+            <li class="tree-folder-group open">
+              <div class="tree-folder-header">
+                <i class="fa-solid fa-chevron-down folder-arrow"></i>
+                <i class="fa-solid fa-folder-open folder-icon text-yellow"></i>
+                <span>Gradle Scripts</span>
               </div>
-              <div class="tree-item-actions">
-                <button class="delete-file-btn" data-target="muscle_actuator.gplc"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
+              <ul class="tree-folder-contents">
+                <li class="tree-item" data-file="build.gradle">
+                  <div class="tree-item-meta">
+                    <i class="item-icon file-json fa-solid fa-gear" style="color: #61afef;"></i>
+                    <span class="item-name">build.gradle</span>
+                  </div>
+                </li>
+                <li class="tree-item" data-file="settings.gradle">
+                  <div class="tree-item-meta">
+                    <i class="item-icon file-json fa-solid fa-gear" style="color: #61afef;"></i>
+                    <span class="item-name">settings.gradle</span>
+                  </div>
+                </li>
+              </ul>
             </li>
-            <li class="tree-item" data-file="carbon_chassis.cnt">
-              <div class="tree-item-meta">
-                <i class="item-icon file-cnt fa-solid fa-circle-nodes"></i>
-                <span class="item-name">carbon_chassis.cnt</span>
-              </div>
-              <div class="tree-item-actions">
-                <button class="delete-file-btn" data-target="carbon_chassis.cnt"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
-            </li>
-            <li class="tree-item" data-file="isaac_bridge.py">
-              <div class="tree-item-meta">
-                <i class="item-icon file-py fa-brands fa-python"></i>
-                <span class="item-name">isaac_bridge.py</span>
-              </div>
-              <div class="tree-item-actions">
-                <button class="delete-file-btn" data-target="isaac_bridge.py"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
-            </li>
-            <li class="tree-item" data-file="physics_settings.json">
-              <div class="tree-item-meta">
-                <i class="item-icon file-json fa-regular fa-file-code"></i>
-                <span class="item-name">physics_settings.json</span>
-              </div>
-              <div class="tree-item-actions">
-                <button class="delete-file-btn" data-target="physics_settings.json"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
-            </li>
+            
           </ul>
         </div>
       </div>
-
-      <!-- Material Properties Configuration Panel (GPLC & CNT) -->
-      <div class="material-panel glass-panel">
+      
+      <!-- Tab 2: Material Synthesizer -->
+      <div class="tool-tab-content" id="tab-content-material">
         <div class="panel-header">
-          <div class="panel-title">
-            <i class="fa-solid fa-sliders"></i> Material Synth
-          </div>
+          <div class="panel-title"><i class="fa-solid fa-sliders"></i> Material Synth</div>
         </div>
         <div class="panel-content">
           <div class="material-sliders">
@@ -184,29 +305,29 @@
       </div>
     </aside>
 
-    <!-- Center Workspace: Split Code Editor and 3D Simulation Design Canvas -->
+    <!-- Center Workspace: Split Code Editor and 3D Emulator View -->
     <main class="center-workspace">
       
-      <!-- Code Editor (Developing Screen) -->
+      <!-- Code Editor Section -->
       <section class="code-editor glass-panel">
         <div class="editor-tabs">
-          <div class="editor-tab active" id="editor-tab-file">main.py</div>
+          <div class="editor-tab active" id="editor-tab-file">MainController.py</div>
         </div>
         <div class="editor-area">
           <div class="line-numbers" id="line-numbers">
             <!-- Driven by JS -->
           </div>
           <div class="code-content" id="code-box" contenteditable="true" spellcheck="false">
-            <!-- Python or material control code loaded by JavaScript -->
+            <!-- Python code loaded by JavaScript -->
           </div>
         </div>
       </section>
 
-      <!-- Design Screen (3D Visualizer Canvas) -->
+      <!-- 3D Design Simulator & Emulator View -->
       <section class="design-screen glass-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <i class="fa-solid fa-cube"></i> Design Screen (3D Simulation)
+            <i class="fa-solid fa-cube"></i> Physical AI Device Simulator
           </div>
           <div class="design-actions">
             <button class="print-btn" id="btn-3d-print">
@@ -214,6 +335,8 @@
             </button>
           </div>
         </div>
+        
+        <!-- Emulated device wrapper frame (Optional and neat) -->
         <div class="canvas-container">
           <div class="print-progress-bar" id="print-progress"></div>
           
@@ -244,13 +367,15 @@
       </section>
     </main>
 
-    <!-- Right Sidebar: Agent Chatbot AI -->
-    <aside class="sidebar-right glass-panel">
-      <div class="agent-chatbot">
+    <!-- Right Tool Window Content Area -->
+    <aside class="tool-window right-window" id="right-tool-window">
+      
+      <!-- Tab 1: AI Assistant Chatbot -->
+      <div class="tool-tab-content active" id="tab-content-agent">
         <div class="panel-header">
           <div class="panel-title agent-profile">
             <div class="agent-avatar">AI</div>
-            <span>Agent Chatbot AI</span>
+            <span>Physical AI Assistant</span>
           </div>
           <span style="font-size: 11px; color: var(--color-success); font-weight: 500;">
             <i class="fa-solid fa-bolt"></i> ONLINE
@@ -259,72 +384,114 @@
         
         <!-- Chat History -->
         <div class="chat-history" id="chat-messages-container">
-          <!-- Welcome Message -->
           <div class="chat-message agent">
             <span class="message-sender">Physical AI Agent</span>
             <div class="message-bubble">
-              안녕하세요, 정구영 엔지니어님! <strong>PhyAIMat</strong> 개발 환경에 오신 것을 환영합니다.<br><br>
-              저는 하드웨어 및 소프트웨어 디자인을 돕는 Physical AI Agent입니다. 
-              GPLC 및 CNT 기반의 로봇 구조 설계, 3D 프린팅 설정, 또는 <code>Isaac Sim</code>과의 연동 스크립트에 관해 물어보세요.
+              안녕하세요, 정구영 엔지니어님! Android Studio 환경이 적용된 <strong>PhyAIMat</strong> 개발 공간입니다.<br><br>
+              GPLC 및 CNT 기반의 기계 구조 최적화 및 <code>build.gradle</code> 디펜던시 설정에 대해 무엇이든 편하게 입력하세요.
             </div>
           </div>
         </div>
 
-        <!-- Chat Predefined Suggestions -->
+        <!-- Suggestions -->
         <div class="chat-suggestions">
           <div class="suggestion-pill" data-prompt="GPLC 액추에이터 활성화 파이썬 코드 생성해줘.">GPLC Actuator Code</div>
           <div class="suggestion-pill" data-prompt="CNT 뼈대와 GPLC 근육 강도를 80%로 최적화해줘.">Optimize Material Specs</div>
-          <div class="suggestion-pill" data-prompt="Isaac Sim 물리 가중치 테스트해줘.">Isaac Sim physics test</div>
+          <div class="suggestion-pill" data-prompt="AndroidManifest.xml 파일의 로봇 하드웨어 권한 설정 수정해줘.">Android Manifest Specs</div>
         </div>
 
         <!-- Chat Input Form -->
         <div class="chat-input-area">
-          <input type="text" class="chat-input" id="chat-user-input" placeholder="에이전트에게 지시를 입력하세요 (예: 3D 프린터 소요 시간 계산)...">
+          <input type="text" class="chat-input" id="chat-user-input" placeholder="에이전트에게 지시를 입력하세요 (예: build.gradle 수정)...">
           <button class="chat-send-btn" id="chat-send-btn">
             <i class="fa-solid fa-arrow-up"></i>
           </button>
         </div>
       </div>
+
+      <!-- Tab 2: Isaac Sim Simulator Control -->
+      <div class="tool-tab-content" id="tab-content-isaac-config">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-gear"></i> Simulation Config</div>
+        </div>
+        <div class="panel-content">
+          <div class="sim-config-group">
+            <label class="sim-label">Bridge API Port</label>
+            <input type="number" class="login-input" value="30000" disabled>
+          </div>
+          <div class="sim-config-group" style="margin-top: 10px;">
+            <label class="sim-label">Sim Step Solver</label>
+            <select class="toolbar-select" style="width: 100%;">
+              <option>PhysX (PGS Solver)</option>
+              <option>PhysX (TGS Solver)</option>
+              <option>GPU Rigidbody</option>
+            </select>
+          </div>
+          <div class="sim-config-group" style="margin-top: 10px;">
+            <label class="sim-label">Gravity Force</label>
+            <input type="text" class="login-input" value="[0.0, 0.0, -9.81]">
+          </div>
+        </div>
+      </div>
     </aside>
 
-    <!-- Bottom Panel: Console logs & Terminal -->
+    <!-- Right Tool Stripe (Vertical panel selectors) -->
+    <nav class="tool-stripe right-stripe">
+      <button class="stripe-btn active" id="btn-tool-agent" title="Physical AI Agent">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span>AI Assistant</span>
+      </button>
+      <button class="stripe-btn" id="btn-tool-isaac" title="Simulation Configuration">
+        <i class="fa-solid fa-cog"></i>
+        <span>Simulation</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Tool Window Pane (Logcat / Gradle Build / Terminal) -->
     <footer class="bottom-panel glass-panel">
       <div class="console-panel">
+        
+        <!-- Console tab stripes -->
         <div class="panel-header">
-          <div class="panel-title">
-            <i class="fa-solid fa-terminal"></i> Bottom Prompt Page (Console)
-          </div>
-          <div class="console-actions">
-            <div class="console-tabs">
-              <span class="console-tab active" id="tab-terminal">Terminal</span>
-              <span class="console-tab" id="tab-gha">Github Actions</span>
-              <span class="console-tab" id="tab-isaac-logs">Isaac Sim Logs</span>
+          <div class="console-actions-left">
+            <div class="console-tabs-stripe">
+              <span class="console-tab-btn active" id="tab-btn-logcat" data-tab="logcat">
+                <i class="fa-solid fa-chart-line"></i> Logcat
+              </span>
+              <span class="console-tab-btn" id="tab-btn-build" data-tab="build">
+                <i class="fa-solid fa-hammer"></i> Build
+              </span>
+              <span class="console-tab-btn" id="tab-btn-terminal" data-tab="terminal">
+                <i class="fa-solid fa-terminal"></i> Terminal
+              </span>
             </div>
-            <button class="explorer-btn" id="clear-console-btn" title="Clear Console"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+          
+          <!-- Logcat Level Filter (Only visible when Logcat active) -->
+          <div class="logcat-filters" id="logcat-filter-controls">
+            <div class="toolbar-divider"></div>
+            
+            <i class="fa-solid fa-filter filter-icon"></i>
+            <select class="logcat-select" id="logcat-level-select">
+              <option value="VERBOSE">Verbose</option>
+              <option value="DEBUG">Debug</option>
+              <option value="INFO" selected>Info</option>
+              <option value="WARN">Warn</option>
+              <option value="ERROR">Error</option>
+            </select>
+            
+            <input type="text" class="logcat-search-input" id="logcat-search-bar" placeholder="Filter logs (e.g. tag:GPLC or term)...">
+            
+            <div class="toolbar-divider"></div>
+            <button class="explorer-btn" id="clear-console-btn" title="Clear Logs"><i class="fa-solid fa-trash-can"></i></button>
           </div>
         </div>
         
-        <!-- Terminal Lines Container -->
+        <!-- Terminal Lines Panel Content -->
         <div class="terminal-container" id="terminal-screen">
-          <div class="terminal-line command">
-            <span class="terminal-prefix">&gt;</span> python init_phy_ai_engine.py
-          </div>
-          <div class="terminal-line info">
-            <span class="terminal-prefix">[INFO]</span> Initializing Physical AI Matrix design space...
-          </div>
-          <div class="terminal-line success">
-            <span class="terminal-prefix">[SUCCESS]</span> GPLC &amp; CNT Materials simulation engine loaded.
-          </div>
-          <div class="terminal-line success">
-            <span class="terminal-prefix">[SUCCESS]</span> Connected to Isaac Sim simulator on localhost:30000
-          </div>
-          <div class="terminal-line warning">
-            <span class="terminal-prefix">[WARN]</span> Github actions workflow: .github/workflows/deploy.yml matches no previous runs.
-          </div>
-          <div class="terminal-line">
-            <span class="terminal-prefix">[SYSTEM]</span> Ready to design, print, and control.
-          </div>
+          <!-- Dynamically populated by JS based on active tab -->
         </div>
+
       </div>
     </footer>
 
