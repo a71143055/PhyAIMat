@@ -16,20 +16,15 @@ let deferredPrompt;
 const installPwaBtn = document.getElementById('install-pwa-btn');
 
 window.addEventListener('beforeinstallprompt', (e) => {
-  // Prevent Chrome 67 and earlier from automatically showing the prompt
   e.preventDefault();
-  // Stash the event so it can be triggered later.
   deferredPrompt = e;
-  // Update UI to notify the user they can install the PWA
   installPwaBtn.style.display = 'flex';
   addLogcatLog('INFO', 'System', 'Desktop installation package is ready. "Install Desktop App" button activated.');
 });
 
 installPwaBtn.onclick = () => {
   if (!deferredPrompt) return;
-  // Show the prompt
   deferredPrompt.prompt();
-  // Wait for the user to respond to the prompt
   deferredPrompt.userChoice.then((choiceResult) => {
     if (choiceResult.outcome === 'accepted') {
       addLogcatLog('INFO', 'System', 'User accepted desktop app installation prompt.');
@@ -49,23 +44,12 @@ window.addEventListener('appinstalled', (e) => {
 // ==========================================
 // Document Selectors & UI Elements
 // ==========================================
-const leftToolWindow = document.getElementById('left-tool-window');
-const rightToolWindow = document.getElementById('right-tool-window');
-
-// Tool Stripe Buttons
-const btnToolProject = document.getElementById('btn-tool-project');
-const btnToolMaterial = document.getElementById('btn-tool-material');
-const btnToolAgent = document.getElementById('btn-tool-agent');
-const btnToolIsaac = document.getElementById('btn-tool-isaac');
-
-// Tool Tab Contents
-const tabContentProject = document.getElementById('tab-content-project');
-const tabContentMaterial = document.getElementById('tab-content-material');
-const tabContentAgent = document.getElementById('tab-content-agent');
-const tabContentIsaacConfig = document.getElementById('tab-content-isaac-config');
+const tabBtnProject = document.getElementById('tab-btn-project');
+const tabBtnMaterial = document.getElementById('tab-btn-material');
+const paneProject = document.getElementById('pane-project');
+const paneMaterial = document.getElementById('pane-material');
 
 // Toolbar Elements
-const runConfigSelector = document.getElementById('run-config-selector');
 const deviceSelector = document.getElementById('device-selector');
 const runBtn = document.getElementById('run-btn');
 const debugBtn = document.getElementById('debug-btn');
@@ -284,28 +268,25 @@ const logSeverityOrder = {
 
 const consoleLogs = {
   logcat: [
-    { time: '19:35:01.042', pid: '20844', level: 'INFO', tag: 'System', text: 'PhyAIMat environment layout synced with Android Studio configs.' },
+    { time: '19:35:01.042', pid: '20844', level: 'INFO', tag: 'System', text: 'PhyAIMat environment layout simplified.' },
     { time: '19:35:01.218', pid: '20844', level: 'DEBUG', tag: 'NativeGPLC', text: 'Initializing graphene polymer liquid crystal physics threads...' },
-    { time: '19:35:01.554', pid: '20844', level: 'INFO', tag: 'NativeCNT', text: 'CNT mesh loader: parsed settings from app/build.gradle successfully.' },
-    { time: '19:35:01.782', pid: '20844', level: 'WARN', tag: 'IsaacSim', text: 'Simulation sub-step solver iteration frequency (PGS) is low. Recommend GPU Rigidbody.' },
+    { time: '19:35:01.554', pid: '20844', level: 'INFO', tag: 'NativeCNT', text: 'CNT mesh loader: parsed settings successfully.' },
+    { time: '19:35:01.782', pid: '20844', level: 'WARN', tag: 'IsaacSim', text: 'Simulation sub-step solver iteration frequency (PGS) is low.' },
     { time: '19:35:02.100', pid: '20844', level: 'INFO', tag: 'Bridge', text: 'Omniverse Kit link connected on port 30000.' }
   ],
   build: [
     { text: 'Starting Gradle Daemon...' },
-    { text: 'Gradle Daemon started in 920 ms.' },
+    { text: 'Gradle Daemon started.' },
     { text: '> Configure project :app' },
-    { text: '> Task :app:preBuild UP-TO-DATE' },
     { text: '> Task :app:compileGPLCMaterial' },
-    { text: '   [GPLC Compiler] Alignment validation check passed.' },
     { text: '> Task :app:compileCNTSkeleton' },
-    { text: '   [CNT Compiler] Tension structural graph computed: 120 nodes.' },
     { text: '> Task :app:assembleDebug' },
-    { text: 'BUILD SUCCESSFUL in 3s' }
+    { text: 'BUILD SUCCESSFUL in 1.2s' }
   ],
   terminal: [
     { type: 'command', text: 'gradlew assembleDebug' },
     { type: 'info', text: 'Building PhyAIMat project on Android Studio specifications...' },
-    { type: 'success', text: 'Executable compiled and loaded in localhost emulator.' }
+    { type: 'success', text: 'Executable compiled and loaded.' }
   ]
 };
 
@@ -323,40 +304,21 @@ function addLogcatLog(level, tag, text) {
 }
 
 // ==========================================
-// Collapsible Tool Stripes Navigation
+// Sidebar Tab switching
 // ==========================================
+tabBtnProject.onclick = () => {
+  tabBtnProject.classList.add('active');
+  tabBtnMaterial.classList.remove('active');
+  paneProject.classList.add('active');
+  paneMaterial.classList.remove('active');
+};
 
-function handleStripeToggle(clickedBtn, tabName, side) {
-  const stripe = clickedBtn.closest('.tool-stripe');
-  const win = stripe.nextElementSibling || stripe.previousElementSibling;
-  
-  // Find all buttons in the same stripe
-  const btns = stripe.querySelectorAll('.stripe-btn');
-  const tabs = win.querySelectorAll('.tool-tab-content');
-  const clickedTab = win.querySelector(`#tab-content-${tabName}`);
-  
-  if (clickedBtn.classList.contains('active')) {
-    // If already active, collapse sidebar
-    clickedBtn.classList.remove('active');
-    win.classList.add('collapsed');
-  } else {
-    // Expand sidebar, toggle buttons and tabs
-    btns.forEach(b => b.classList.remove('active'));
-    tabs.forEach(t => t.classList.remove('active'));
-    
-    clickedBtn.classList.add('active');
-    win.classList.remove('collapsed');
-    clickedTab.classList.add('active');
-  }
-  
-  // Resize visualizer canvas when layout changes
-  setTimeout(resizeCanvas, 300);
-}
-
-btnToolProject.onclick = () => handleStripeToggle(btnToolProject, 'project', 'left');
-btnToolMaterial.onclick = () => handleStripeToggle(btnToolMaterial, 'material', 'left');
-btnToolAgent.onclick = () => handleStripeToggle(btnToolAgent, 'agent', 'right');
-btnToolIsaac.onclick = () => handleStripeToggle(btnToolIsaac, 'isaac-config', 'right');
+tabBtnMaterial.onclick = () => {
+  tabBtnProject.classList.remove('active');
+  tabBtnMaterial.classList.add('active');
+  paneProject.classList.remove('active');
+  paneMaterial.classList.add('active');
+};
 
 // Folder expand/collapse triggers
 function setupFolderToggles() {
@@ -384,11 +346,9 @@ function setupFolderToggles() {
 // ==========================================
 // Code Editor Content Management
 // ==========================================
-
 function updateEditorContent() {
   let content = filesContent[activeFile] || "";
   
-  // Format variables dynamically based on sliders
   if (activeFile === 'MainController.py') {
     content = content
       .replace('{cnt_density}', (sliderCntDensity.value / 100).toFixed(2))
@@ -475,7 +435,6 @@ function setupFileTreeListeners() {
   });
 }
 
-// File creation
 document.getElementById('new-file-btn').onclick = () => {
   const name = prompt('새 파일명을 입력하세요 (예: test.py, build.gradle):');
   if (name) {
@@ -500,7 +459,6 @@ document.getElementById('new-file-btn').onclick = () => {
       </div>
     `;
     
-    // Add under app/gplc_cnt folder
     const sourceFolder = fileTreeRoot.querySelector('.tree-folder-group:first-child .tree-folder-contents .tree-folder-group:nth-child(2) .tree-folder-contents');
     if (sourceFolder) {
       sourceFolder.appendChild(li);
@@ -650,7 +608,7 @@ function drawSimulation() {
   ctx.scale(scale, scale);
   
   // Floor grid
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
   ctx.lineWidth = 1;
   const gridSize = 40;
   const gridRows = 8;
@@ -671,10 +629,9 @@ function drawSimulation() {
     ctx.stroke();
   }
   
-  // Generate coordinates based on device selection
+  // Coordinates based on device selection
   const joints = [];
   if (currentDevice === 'robot-arm') {
-    // Robot Arm coordinate layout
     const numJoints = 5;
     for (let i = 0; i < numJoints; i++) {
       let angle = rotationAngle + (i * 0.45);
@@ -686,7 +643,6 @@ function drawSimulation() {
       joints.push({ x, y, z });
     }
   } else if (currentDevice === 'matrix-core') {
-    // Spherical CPU Matrix Core
     const numJoints = 8;
     for (let i = 0; i < numJoints; i++) {
       let lat = (i / (numJoints - 1)) * Math.PI - Math.PI/2;
@@ -698,7 +654,6 @@ function drawSimulation() {
       joints.push({ x, y, z });
     }
   } else {
-    // GPLC Muscle Actuator Chassis (Linear model)
     const numJoints = 6;
     for (let i = 0; i < numJoints; i++) {
       let angle = rotationAngle * 0.5 + (i * 0.8);
@@ -809,14 +764,13 @@ printBtn.onclick = () => {
   printBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Printing...`;
   
   addLogcatLog('INFO', 'PrinterSlicer', '3D printer slicer initializing...');
-  addLogcatLog('INFO', 'PrinterSlicer', `Material configurations loaded. Detail Level: ${activeMeshDetail}`);
   
   const interval = setInterval(() => {
     printProgressValue += 3;
     if (printProgressValue > 100) printProgressValue = 100;
     
     printProgress.style.width = `${printProgressValue}%`;
-    printBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Slicing: ${Math.floor(printProgressValue)}%`;
+    printBtn.innerHTML = `Slicing: ${Math.floor(printProgressValue)}%`;
     
     if (printProgressValue === 30) {
       addLogcatLog('DEBUG', 'PrinterHardware', 'Printing carbon-nanotube skeleton structure...');
@@ -830,11 +784,11 @@ printBtn.onclick = () => {
       clearInterval(interval);
       isPrinting = false;
       printBtn.classList.remove('printing');
-      printBtn.innerHTML = `<i class="fa-solid fa-print"></i> 3D Print Design`;
+      printBtn.innerHTML = `<i class="fa-solid fa-print"></i> 3D Print`;
       printProgress.style.width = '0%';
       addLogcatLog('ASSERT', 'PrinterSystem', 'SUCCESS: 3D printing completed without faults.');
       
-      appendAgentMessage("3D 프린팅 공정이 정상적으로 마쳤습니다! 컴파일된 코드를 활용하여 물리 로봇 파츠 테스트가 가능합니다.");
+      appendAgentMessage("3D 프린팅 공정이 정상적으로 마쳤습니다!");
     }
   }, 100);
 };
@@ -848,12 +802,10 @@ deviceSelector.onchange = () => {
 // ==========================================
 // Logcat Filters & Console Tabbing
 // ==========================================
-
 function renderConsole() {
   terminalScreen.innerHTML = '';
   
   if (currentBottomTab === 'logcat') {
-    // Show filter elements
     logcatFilterControls.style.display = 'flex';
     
     const activeLevel = logcatLevelSelect.value;
@@ -899,7 +851,6 @@ function renderConsole() {
     });
     
   } else {
-    // Terminal Tab
     logcatFilterControls.style.display = 'none';
     
     consoleLogs.terminal.forEach(log => {
@@ -922,7 +873,6 @@ function renderConsole() {
   terminalScreen.scrollTop = terminalScreen.scrollHeight;
 }
 
-// Tab Switch events
 document.querySelectorAll('.console-tab-btn').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.console-tab-btn').forEach(b => b.classList.remove('active'));
@@ -948,12 +898,8 @@ clearConsoleBtn.onclick = () => {
 // ==========================================
 // Android Studio Run & Debug & Sync buttons
 // ==========================================
-
 runBtn.onclick = () => {
-  const config = runConfigSelector.value;
-  addLogcatLog('INFO', 'AndroidGradle', `Triggering task compile for configuration: '${config}'`);
-  
-  // Open Build Tab
+  addLogcatLog('INFO', 'AndroidGradle', `Triggering task compile...`);
   document.getElementById('tab-btn-build').click();
   consoleLogs.build = [
     { text: 'Starting Gradle Build daemon...' },
@@ -964,7 +910,7 @@ runBtn.onclick = () => {
   
   let percent = 0;
   const interval = setInterval(() => {
-    percent += 20;
+    percent += 25;
     consoleLogs.build.push({ text: `Building sources... ${percent}%` });
     renderConsole();
     
@@ -972,26 +918,23 @@ runBtn.onclick = () => {
       clearInterval(interval);
       consoleLogs.build.push({ text: '> Task :app:compileJavaWithJavac UP-TO-DATE' });
       consoleLogs.build.push({ text: '> Task :app:assembleDebug' });
-      consoleLogs.build.push({ text: 'BUILD SUCCESSFUL in 1.4s' });
+      consoleLogs.build.push({ text: 'BUILD SUCCESSFUL in 1.1s' });
       renderConsole();
       
-      // Open logcat and load application logs
       setTimeout(() => {
         document.getElementById('tab-btn-logcat').click();
         addLogcatLog('INFO', 'AndroidRuntime', 'Application loaded on Physical Simulator.');
-        addLogcatLog('INFO', 'PhyAIMat', 'GPLC activation voltage threshold set to 5.4V.');
-        addLogcatLog('INFO', 'PhyAIMat', `Mesh rendering loaded using ${activeMeshDetail} density specs.`);
+        addLogcatLog('INFO', 'PhyAIMat', `Mesh rendering loaded using ${activeMeshDetail} specs.`);
       }, 500);
     }
-  }, 200);
+  }, 150);
 };
 
 debugBtn.onclick = () => {
   runBtn.click();
   setTimeout(() => {
     addLogcatLog('DEBUG', 'Debugger', 'Attaching debugger thread context...');
-    addLogcatLog('DEBUG', 'Debugger', 'Hardware breakpoint linked on GPLC activation node 3.');
-  }, 1800);
+  }, 1500);
 };
 
 gradleSyncBtn.onclick = () => {
@@ -1000,9 +943,9 @@ gradleSyncBtn.onclick = () => {
   
   setTimeout(() => {
     gradleSyncBtn.querySelector('i').classList.remove('fa-spin');
-    addLogcatLog('INFO', 'AndroidGradle', 'Gradle Sync Successful. Loaded org.phyaimat:gplc-actuator:3.4.1');
+    addLogcatLog('INFO', 'AndroidGradle', 'Gradle Sync Successful. Loaded dependencies.');
     alert('Gradle Sync Completed Successfully.');
-  }, 1000);
+  }, 800);
 };
 
 // ==========================================
@@ -1053,17 +996,13 @@ function processAgentResponse(userInput) {
   
   setTimeout(() => {
     if (lowerInput.includes('gplc') && lowerInput.includes('코드')) {
-      appendAgentMessage(`GPLC 섬유 수축 제어 모듈에 들어갈 C++ / Python 스니펫입니다:
+      appendAgentMessage(`GPLC 섬유 제어 모듈 Python 스니펫입니다:
 <pre style="background:rgba(0,0,0,0.35); padding:6px; border-radius:4px; font-family:var(--font-code); font-size:11px; color:var(--color-cyan); margin-top:6px; overflow-x:auto;">
-// build.gradle에 org.phyaimat:gplc-actuator 임포트 확인
 import org.phyaimat.gplc.GPLCActuator;
-
-GPLCActuator actuator = new GPLCActuator();
-actuator.setAlignment(${sliderGplcAlign.value / 100});
-actuator.setVoltage(5.4);
-actuator.contract();
-</pre>
-해당 코드는 Android Studio 하드웨어 라이브러리와 동기화됩니다.`);
+actuator = GPLCActuator()
+actuator.setAlignment(${sliderGplcAlign.value / 100})
+actuator.contract()
+</pre>`);
       
     } else if (lowerInput.includes('최적화') || lowerInput.includes('optimize')) {
       sliderCntDensity.value = 80;
@@ -1072,25 +1011,19 @@ actuator.contract();
       sliderGplcElastic.value = 65;
       updateSliders();
       
-      appendAgentMessage("CNT 뼈대 구조와 GPLC 근육 정렬도를 각각 <strong>80%</strong>, <strong>75%</strong>로 최적화하고 3D 기계 렌더링에 실시간 동기화 완료했습니다. 강도 계수가 조정되었습니다.");
-      addLogcatLog('INFO', 'MaterialSynth', 'Material properties optimized by AI Agent feedback.');
+      appendAgentMessage("CNT 뼈대 및 GPLC 근육 강도 설정을 <strong>80%</strong>, <strong>75%</strong>로 최적화 완료했습니다.");
+      addLogcatLog('INFO', 'MaterialSynth', 'Material specs optimized by AI feedback.');
       
     } else if (lowerInput.includes('manifest') || lowerInput.includes('권한')) {
-      appendAgentMessage("하드웨어 연결을 보장하려면 <code>AndroidManifest.xml</code>에 아래 권한이 필요합니다:<br><code>&lt;uses-permission android:name=\"android.permission.ACCESS_CNT_SKELETON\" /&gt;</code><br>해당 선언은 <code>AndroidManifest.xml</code> 탭에서 수정하실 수 있습니다.");
-      
-    } else if (lowerInput.includes('gradle') || lowerInput.includes('디펜던시')) {
-      appendAgentMessage("<code>build.gradle</code> 디펜던시에 GPLC/CNT 물리 제어 모듈 라이브러리가 포함되어야 빌드가 통과합니다. 현재 <code>dependencies</code> 블럭에 <code>implementation 'org.phyaimat:gplc-actuator:3.4.1'</code>가 추가되어 컴파일 가능한 상태입니다.");
+      appendAgentMessage("<code>AndroidManifest.xml</code>에 아래 권한이 필요합니다:<br><code>&lt;uses-permission android:name=\"android.permission.ACCESS_CNT_SKELETON\" /&gt;</code>");
       
     } else {
-      appendAgentMessage(`요청사항: "${userInput}" 분석완료.
-
-Android Studio 사양에 맞춰 <strong>PhyAIMat</strong> 환경에서 CNT 및 GPLC 물리 모형을 제어합니다.
-빌드 테스트를 원하시면 상단 툴바의 <strong>Green Play 버튼(Run)</strong>을 누르시거나 Gradle Sync를 진행해주세요.`);
+      appendAgentMessage(`요청사항: "${userInput}" 분석완료. 
+상단의 <strong>Run Code(Play)</strong>를 누르시거나 Gradle Sync를 진행하여 빌드 테스트를 실행해보세요.`);
     }
   }, 500);
 }
 
-// Click Suggestion pills
 suggestionPills.forEach(pill => {
   pill.onclick = () => {
     const promptText = pill.getAttribute('data-prompt');
@@ -1139,8 +1072,7 @@ modalLoginBtn.onclick = () => {
   githubAuthText.innerText = 'jeong-guyoung';
   githubAuthBtn.classList.add('logged-in');
   
-  addLogcatLog('INFO', 'Github', 'Github authenticated. Repository connected: PhyAIMat/main.');
-  
+  addLogcatLog('INFO', 'Github', 'Github authenticated. Repository connected.');
   triggerGithubActionsCompile();
 };
 
@@ -1151,9 +1083,7 @@ function triggerGithubActionsCompile() {
     const compileLogs = [
       { text: 'git push origin main' },
       { text: 'GitHub Actions: Workflow "Gradle Windows App Build" triggered.' },
-      { text: 'GitHub Actions: Running setup-gradle task...' },
-      { text: 'GitHub Actions: Compiling GPLC / CNT Native bindings C++ files...' },
-      { text: 'GitHub Actions: Linking Isaac Sim libraries and Android SDK libraries...' },
+      { text: 'GitHub Actions: Compiling GPLC / CNT Native bindings...' },
       { text: 'GitHub Actions: Assembling standalone Windows EXE app...' },
       { text: 'GitHub Actions: Built executable successfully: builds/bin/PhyAIMat_setup.exe' }
     ];
@@ -1169,11 +1099,11 @@ function triggerGithubActionsCompile() {
         clearInterval(interval);
         setTimeout(() => {
           ghaRunner.classList.remove('active');
-          addLogcatLog('ASSERT', 'GHA-System', 'Windows standalone app build compiled. PhyAIMat_setup.exe is ready for download.');
-          appendAgentMessage("GitHub Actions에서 윈도우 단독 설치 패키지인 <code>PhyAIMat_setup.exe</code> 빌드가 완료되어 릴리즈 페이지에 저장되었습니다!");
-        }, 1200);
+          addLogcatLog('ASSERT', 'GHA-System', 'Windows standalone app build completed.');
+          appendAgentMessage("GitHub Actions에서 윈도우 단독 설치 패키지인 <code>PhyAIMat_setup.exe</code> 빌드가 완료되었습니다!");
+        }, 1000);
       }
-    }, 600);
+    }, 500);
   }, 1000);
 }
 
@@ -1185,14 +1115,13 @@ function init() {
   setupFileTreeListeners();
   renderConsole();
   
-  // Set default view buttons active states
   viewCnt.classList.add('active');
   viewGplc.classList.add('active');
   viewMatrix.classList.add('active');
   viewAutoRotate.classList.add('active');
   
   requestAnimationFrame(drawSimulation);
-  addLogcatLog('INFO', 'System', 'Welcome to PhyAIMat IDE with Android Studio specifications.');
+  addLogcatLog('INFO', 'System', 'Welcome to PhyAIMat IDE.');
 }
 
 window.onload = init;

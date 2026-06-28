@@ -4,37 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PhyAIMat | Physical AI Developer IDE</title>
-  <meta name="description" content="Android Studio inspired Physical AI Coding IDE for GPLC, CNT and Robotics.">
+  <meta name="description" content="Simplified & Organized Physical AI Coding IDE based on Android Studio specifications.">
   <link rel="stylesheet" href="index.css">
-  <!-- PWA support -->
+  <!-- PWA manifest -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#9d4edd">
-  <!-- FontAwesome for icons -->
+  <!-- FontAwesome icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-  <!-- Upper Toolbar (Android Studio style) -->
+  <!-- Top Navigation Header -->
   <header>
     <div class="logo-section">
       <div class="logo-icon">P</div>
       <span class="logo-text">PhyAIMat</span>
-      <span class="logo-badge">AS-Spec v1.2</span>
+      <span class="logo-badge">Standard v1.3</span>
     </div>
     
-    <!-- Android Studio Run/Debug Toolbar Configurations -->
-    <div class="as-toolbar-configurations">
-      <div class="toolbar-divider"></div>
-      
-      <div class="toolbar-dropdown-group">
-        <i class="fa-solid fa-cubes toolbar-icon" title="Run Configuration"></i>
-        <select class="toolbar-select" id="run-config-selector">
-          <option value="app">app (GPLC-CNT Simulation)</option>
-          <option value="isaac-sim">Isaac Sim Simulator Bridge</option>
-          <option value="compile-exe">Compile Windows .exe Target</option>
-        </select>
-      </div>
-
+    <!-- Unified Toolbar controls -->
+    <div class="toolbar-controls">
       <div class="toolbar-dropdown-group">
         <i class="fa-solid fa-mobile-screen-button toolbar-icon" title="Device Selector"></i>
         <select class="toolbar-select" id="device-selector">
@@ -44,31 +33,23 @@
         </select>
       </div>
       
-      <button class="toolbar-btn run" id="run-btn" title="Run 'app' (Shift+F10)">
-        <i class="fa-solid fa-play"></i>
+      <button class="toolbar-btn run" id="run-btn" title="Run app (Play)">
+        <i class="fa-solid fa-play"></i> Run Code
       </button>
       
-      <button class="toolbar-btn debug" id="debug-btn" title="Debug 'app' (Shift+F9)">
+      <button class="toolbar-btn debug" id="debug-btn" title="Debug app">
         <i class="fa-solid fa-bug"></i>
       </button>
 
-      <button class="toolbar-btn sync" id="gradle-sync-btn" title="Sync Project with Gradle Files">
-        <i class="fa-solid fa-rotate"></i>
+      <button class="toolbar-btn sync" id="gradle-sync-btn" title="Sync Gradle dependencies">
+        <i class="fa-solid fa-rotate"></i> Sync
       </button>
-
-      <div class="toolbar-divider"></div>
     </div>
     
-    <!-- Right side header actions (Github & Installer) -->
-    <div class="status-indicators">
+    <div class="status-actions">
       <button class="install-pwa-btn" id="install-pwa-btn" style="display: none;">
         <i class="fa-solid fa-circle-down"></i> Install Desktop App
       </button>
-      
-      <div class="indicator" id="status-isaac">
-        <span class="indicator-dot active" id="dot-isaac"></span>
-        <span>Isaac Sim: Live</span>
-      </div>
       
       <div class="github-section">
         <button class="github-btn" id="github-auth-btn">
@@ -78,45 +59,41 @@
     </div>
   </header>
 
-  <!-- GitHub Actions compile notification overlay -->
+  <!-- GitHub Actions runner compile overlay -->
   <div class="gha-overlay" id="gha-runner">
     <div class="gha-spinner"></div>
     <span>GitHub Actions: Compiling <strong>robot_controller.exe</strong> ...</span>
   </div>
 
-  <!-- Main IDE Wrapper -->
+  <!-- 3-Column IDE Layout Grid -->
   <div class="ide-layout-container">
     
-    <!-- Left Tool Stripe (Vertical panel selectors) -->
-    <nav class="tool-stripe left-stripe">
-      <button class="stripe-btn active" id="btn-tool-project" title="Project Files">
-        <i class="fa-regular fa-folder"></i>
-        <span>Project</span>
-      </button>
-      <button class="stripe-btn" id="btn-tool-material" title="Material Synthesizer">
-        <i class="fa-solid fa-sliders"></i>
-        <span>Material Synth</span>
-      </button>
-    </nav>
-
-    <!-- Left Tool Window Content Area -->
-    <aside class="tool-window left-window" id="left-tool-window">
+    <!-- COLUMN 1: Sidebar (Files / Material Synth Tabs) -->
+    <aside class="col-sidebar-left glass-panel">
       
-      <!-- Tab 1: Project Explorer (Android Studio structured) -->
-      <div class="tool-tab-content active" id="tab-content-project">
-        <div class="panel-header">
-          <div class="panel-title"><i class="fa-solid fa-folder-tree"></i> Project Explorer</div>
+      <!-- Top Column Tabs -->
+      <div class="column-tab-header">
+        <button class="col-tab-btn active" id="tab-btn-project">
+          <i class="fa-regular fa-folder-open"></i> Project Files
+        </button>
+        <button class="col-tab-btn" id="tab-btn-material">
+          <i class="fa-solid fa-sliders"></i> Material Synth
+        </button>
+      </div>
+
+      <!-- Tab Content 1: Project Explorer -->
+      <div class="col-tab-pane active" id="pane-project">
+        <div class="pane-action-bar">
+          <span class="pane-action-title">Explorer</span>
           <div class="explorer-actions">
             <button class="explorer-btn" id="new-file-btn" title="New File"><i class="fa-solid fa-file-circle-plus"></i></button>
             <button class="explorer-btn" id="new-folder-btn" title="New Folder"><i class="fa-solid fa-folder-plus"></i></button>
             <button class="explorer-btn" id="refresh-explorer-btn" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
           </div>
         </div>
-        <div class="panel-content">
-          <!-- Folder structure typical to Android Studio specs -->
+        <div class="pane-scrollable-content">
           <ul class="file-tree" id="file-tree-root">
-            
-            <!-- Root Folder: app -->
+            <!-- app node -->
             <li class="tree-folder-group open">
               <div class="tree-folder-header">
                 <i class="fa-solid fa-chevron-down folder-arrow"></i>
@@ -125,7 +102,7 @@
               </div>
               <ul class="tree-folder-contents">
                 
-                <!-- Sub Folder: manifests -->
+                <!-- manifests node -->
                 <li class="tree-folder-group open">
                   <div class="tree-folder-header">
                     <i class="fa-solid fa-chevron-down folder-arrow"></i>
@@ -142,7 +119,7 @@
                   </ul>
                 </li>
                 
-                <!-- Sub Folder: gplc_cnt (Custom source folder) -->
+                <!-- gplc_cnt node -->
                 <li class="tree-folder-group open">
                   <div class="tree-folder-header">
                     <i class="fa-solid fa-chevron-down folder-arrow"></i>
@@ -189,7 +166,7 @@
                   </ul>
                 </li>
                 
-                <!-- Sub Folder: res (layout structures) -->
+                <!-- res node -->
                 <li class="tree-folder-group">
                   <div class="tree-folder-header">
                     <i class="fa-solid fa-chevron-right folder-arrow"></i>
@@ -214,45 +191,42 @@
                     </li>
                   </ul>
                 </li>
-
               </ul>
             </li>
             
-            <!-- Root Folder: Gradle Scripts -->
+            <!-- Gradle Scripts node -->
             <li class="tree-folder-group open">
               <div class="tree-folder-header">
                 <i class="fa-solid fa-chevron-down folder-arrow"></i>
-                <i class="fa-solid fa-folder-open folder-icon text-yellow"></i>
+                <i class="fa-solid fa-folder folder-icon text-yellow"></i>
                 <span>Gradle Scripts</span>
               </div>
               <ul class="tree-folder-contents">
                 <li class="tree-item" data-file="build.gradle">
                   <div class="tree-item-meta">
-                    <i class="item-icon file-json fa-solid fa-gear" style="color: #61afef;"></i>
+                    <i class="item-icon file-json fa-solid fa-gear" style="color:#61afef;"></i>
                     <span class="item-name">build.gradle</span>
                   </div>
                 </li>
                 <li class="tree-item" data-file="settings.gradle">
                   <div class="tree-item-meta">
-                    <i class="item-icon file-json fa-solid fa-gear" style="color: #61afef;"></i>
+                    <i class="item-icon file-json fa-solid fa-gear" style="color:#61afef;"></i>
                     <span class="item-name">settings.gradle</span>
                   </div>
                 </li>
               </ul>
             </li>
-            
           </ul>
         </div>
       </div>
-      
-      <!-- Tab 2: Material Synthesizer -->
-      <div class="tool-tab-content" id="tab-content-material">
-        <div class="panel-header">
-          <div class="panel-title"><i class="fa-solid fa-sliders"></i> Material Synth</div>
+
+      <!-- Tab Content 2: Material Synthesizer -->
+      <div class="col-tab-pane" id="pane-material">
+        <div class="pane-action-bar">
+          <span class="pane-action-title">Material Alignment</span>
         </div>
-        <div class="panel-content">
+        <div class="pane-scrollable-content">
           <div class="material-sliders">
-            <!-- GPLC Alignment -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>GPLC Alignment (Liquid Crystal)</span>
@@ -261,7 +235,6 @@
               <input type="range" class="slider-input purple-slider" id="slider-gplc-align" min="0" max="100" value="65">
             </div>
 
-            <!-- GPLC Flex Elasticity -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>GPLC Elastic Modulus</span>
@@ -270,7 +243,6 @@
               <input type="range" class="slider-input purple-slider" id="slider-gplc-elastic" min="10" max="100" value="42">
             </div>
 
-            <!-- CNT Framework Density -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>CNT Density (Skeletal Structure)</span>
@@ -279,7 +251,6 @@
               <input type="range" class="slider-input" id="slider-cnt-density" min="0" max="100" value="82">
             </div>
 
-            <!-- CNT Alignment -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>CNT Tension Vector</span>
@@ -288,7 +259,6 @@
               <input type="range" class="slider-input" id="slider-cnt-tension" min="10" max="250" value="120">
             </div>
 
-            <!-- Matrix Resolution -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>Matrix Mesh Detail</span>
@@ -305,173 +275,36 @@
       </div>
     </aside>
 
-    <!-- Center Workspace: Split Code Editor and 3D Emulator View -->
-    <main class="center-workspace">
+    <!-- COLUMN 2: Center Editor & Logs Console (Split Vertically) -->
+    <main class="col-editor-center">
       
-      <!-- Code Editor Section -->
+      <!-- Code Editor Pane (Top) -->
       <section class="code-editor glass-panel">
         <div class="editor-tabs">
           <div class="editor-tab active" id="editor-tab-file">MainController.py</div>
         </div>
         <div class="editor-area">
-          <div class="line-numbers" id="line-numbers">
-            <!-- Driven by JS -->
-          </div>
-          <div class="code-content" id="code-box" contenteditable="true" spellcheck="false">
-            <!-- Python code loaded by JavaScript -->
-          </div>
+          <div class="line-numbers" id="line-numbers"></div>
+          <div class="code-content" id="code-box" contenteditable="true" spellcheck="false"></div>
         </div>
       </section>
 
-      <!-- 3D Design Simulator & Emulator View -->
-      <section class="design-screen glass-panel">
+      <!-- Logs / Terminal Console Pane (Bottom) -->
+      <section class="console-panel glass-panel">
         <div class="panel-header">
-          <div class="panel-title">
-            <i class="fa-solid fa-cube"></i> Physical AI Device Simulator
-          </div>
-          <div class="design-actions">
-            <button class="print-btn" id="btn-3d-print">
-              <i class="fa-solid fa-print"></i> 3D Print Design
-            </button>
-          </div>
-        </div>
-        
-        <!-- Emulated device wrapper frame (Optional and neat) -->
-        <div class="canvas-container">
-          <div class="print-progress-bar" id="print-progress"></div>
-          
-          <canvas id="design-canvas"></canvas>
-
-          <div class="canvas-legend">
-            <div class="legend-item">
-              <div class="legend-color cnt"></div>
-              <span>CNT Skeleton (Carbon Nano Tube)</span>
-            </div>
-            <div class="legend-item">
-              <div class="legend-color gplc"></div>
-              <span>GPLC Muscle (Graphene Polymer)</span>
-            </div>
-            <div class="legend-item">
-              <div class="legend-color matrix"></div>
-              <span>Matrix Interlock Node</span>
-            </div>
-          </div>
-
-          <div class="canvas-overlay-controls">
-            <button class="control-btn active" id="view-cnt" title="Toggle CNT Nodes"><i class="fa-solid fa-circle-nodes"></i></button>
-            <button class="control-btn active" id="view-gplc" title="Toggle GPLC Muscles"><i class="fa-solid fa-atom"></i></button>
-            <button class="control-btn active" id="view-matrix" title="Toggle Matrix Grid"><i class="fa-solid fa-grid-2"></i>M</button>
-            <button class="control-btn" id="view-auto-rotate" title="Auto-Rotate View"><i class="fa-solid fa-arrows-spin"></i></button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Right Tool Window Content Area -->
-    <aside class="tool-window right-window" id="right-tool-window">
-      
-      <!-- Tab 1: AI Assistant Chatbot -->
-      <div class="tool-tab-content active" id="tab-content-agent">
-        <div class="panel-header">
-          <div class="panel-title agent-profile">
-            <div class="agent-avatar">AI</div>
-            <span>Physical AI Assistant</span>
-          </div>
-          <span style="font-size: 11px; color: var(--color-success); font-weight: 500;">
-            <i class="fa-solid fa-bolt"></i> ONLINE
-          </span>
-        </div>
-        
-        <!-- Chat History -->
-        <div class="chat-history" id="chat-messages-container">
-          <div class="chat-message agent">
-            <span class="message-sender">Physical AI Agent</span>
-            <div class="message-bubble">
-              안녕하세요, 정구영 엔지니어님! Android Studio 환경이 적용된 <strong>PhyAIMat</strong> 개발 공간입니다.<br><br>
-              GPLC 및 CNT 기반의 기계 구조 최적화 및 <code>build.gradle</code> 디펜던시 설정에 대해 무엇이든 편하게 입력하세요.
-            </div>
-          </div>
-        </div>
-
-        <!-- Suggestions -->
-        <div class="chat-suggestions">
-          <div class="suggestion-pill" data-prompt="GPLC 액추에이터 활성화 파이썬 코드 생성해줘.">GPLC Actuator Code</div>
-          <div class="suggestion-pill" data-prompt="CNT 뼈대와 GPLC 근육 강도를 80%로 최적화해줘.">Optimize Material Specs</div>
-          <div class="suggestion-pill" data-prompt="AndroidManifest.xml 파일의 로봇 하드웨어 권한 설정 수정해줘.">Android Manifest Specs</div>
-        </div>
-
-        <!-- Chat Input Form -->
-        <div class="chat-input-area">
-          <input type="text" class="chat-input" id="chat-user-input" placeholder="에이전트에게 지시를 입력하세요 (예: build.gradle 수정)...">
-          <button class="chat-send-btn" id="chat-send-btn">
-            <i class="fa-solid fa-arrow-up"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab 2: Isaac Sim Simulator Control -->
-      <div class="tool-tab-content" id="tab-content-isaac-config">
-        <div class="panel-header">
-          <div class="panel-title"><i class="fa-solid fa-gear"></i> Simulation Config</div>
-        </div>
-        <div class="panel-content">
-          <div class="sim-config-group">
-            <label class="sim-label">Bridge API Port</label>
-            <input type="number" class="login-input" value="30000" disabled>
-          </div>
-          <div class="sim-config-group" style="margin-top: 10px;">
-            <label class="sim-label">Sim Step Solver</label>
-            <select class="toolbar-select" style="width: 100%;">
-              <option>PhysX (PGS Solver)</option>
-              <option>PhysX (TGS Solver)</option>
-              <option>GPU Rigidbody</option>
-            </select>
-          </div>
-          <div class="sim-config-group" style="margin-top: 10px;">
-            <label class="sim-label">Gravity Force</label>
-            <input type="text" class="login-input" value="[0.0, 0.0, -9.81]">
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Right Tool Stripe (Vertical panel selectors) -->
-    <nav class="tool-stripe right-stripe">
-      <button class="stripe-btn active" id="btn-tool-agent" title="Physical AI Agent">
-        <i class="fa-regular fa-comment-dots"></i>
-        <span>AI Assistant</span>
-      </button>
-      <button class="stripe-btn" id="btn-tool-isaac" title="Simulation Configuration">
-        <i class="fa-solid fa-cog"></i>
-        <span>Simulation</span>
-      </button>
-    </nav>
-
-    <!-- Bottom Tool Window Pane (Logcat / Gradle Build / Terminal) -->
-    <footer class="bottom-panel glass-panel">
-      <div class="console-panel">
-        
-        <!-- Console tab stripes -->
-        <div class="panel-header">
-          <div class="console-actions-left">
-            <div class="console-tabs-stripe">
-              <span class="console-tab-btn active" id="tab-btn-logcat" data-tab="logcat">
-                <i class="fa-solid fa-chart-line"></i> Logcat
-              </span>
-              <span class="console-tab-btn" id="tab-btn-build" data-tab="build">
-                <i class="fa-solid fa-hammer"></i> Build
-              </span>
-              <span class="console-tab-btn" id="tab-btn-terminal" data-tab="terminal">
-                <i class="fa-solid fa-terminal"></i> Terminal
-              </span>
-            </div>
+          <div class="console-tabs-stripe">
+            <span class="console-tab-btn active" id="tab-btn-logcat" data-tab="logcat">
+              <i class="fa-solid fa-chart-line"></i> Logcat
+            </span>
+            <span class="console-tab-btn" id="tab-btn-build" data-tab="build">
+              <i class="fa-solid fa-hammer"></i> Build Output
+            </span>
+            <span class="console-tab-btn" id="tab-btn-terminal" data-tab="terminal">
+              <i class="fa-solid fa-terminal"></i> Local Shell
+            </span>
           </div>
           
-          <!-- Logcat Level Filter (Only visible when Logcat active) -->
           <div class="logcat-filters" id="logcat-filter-controls">
-            <div class="toolbar-divider"></div>
-            
-            <i class="fa-solid fa-filter filter-icon"></i>
             <select class="logcat-select" id="logcat-level-select">
               <option value="VERBOSE">Verbose</option>
               <option value="DEBUG">Debug</option>
@@ -479,21 +312,83 @@
               <option value="WARN">Warn</option>
               <option value="ERROR">Error</option>
             </select>
-            
-            <input type="text" class="logcat-search-input" id="logcat-search-bar" placeholder="Filter logs (e.g. tag:GPLC or term)...">
-            
-            <div class="toolbar-divider"></div>
-            <button class="explorer-btn" id="clear-console-btn" title="Clear Logs"><i class="fa-solid fa-trash-can"></i></button>
+            <input type="text" class="logcat-search-input" id="logcat-search-bar" placeholder="Filter logs (tag:GPLC)...">
+            <button class="explorer-btn" id="clear-console-btn" title="Clear Console"><i class="fa-solid fa-trash-can"></i></button>
           </div>
         </div>
         
-        <!-- Terminal Lines Panel Content -->
-        <div class="terminal-container" id="terminal-screen">
-          <!-- Dynamically populated by JS based on active tab -->
+        <div class="terminal-container" id="terminal-screen"></div>
+      </section>
+    </main>
+
+    <!-- COLUMN 3: Right Visualizer & AI Chatbot (Split Vertically) -->
+    <aside class="col-visual-right">
+      
+      <!-- 3D Device Simulation canvas (Top) -->
+      <section class="design-screen glass-panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-cube"></i> 3D Simulator</div>
+          <button class="print-btn" id="btn-3d-print">
+            <i class="fa-solid fa-print"></i> 3D Print
+          </button>
+        </div>
+        <div class="canvas-container">
+          <div class="print-progress-bar" id="print-progress"></div>
+          <canvas id="design-canvas"></canvas>
+
+          <div class="canvas-legend">
+            <div class="legend-item">
+              <div class="legend-color cnt"></div>
+              <span>CNT Structure</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color gplc"></div>
+              <span>GPLC Muscle</span>
+            </div>
+          </div>
+
+          <div class="canvas-overlay-controls">
+            <button class="control-btn active" id="view-cnt" title="CNT"><i class="fa-solid fa-circle-nodes"></i></button>
+            <button class="control-btn active" id="view-gplc" title="GPLC"><i class="fa-solid fa-atom"></i></button>
+            <button class="control-btn active" id="view-matrix" title="Nodes"><i class="fa-solid fa-grid-2"></i>M</button>
+            <button class="control-btn" id="view-auto-rotate" title="Rotate"><i class="fa-solid fa-arrows-spin"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Chatbot (Bottom) -->
+      <section class="agent-chatbot glass-panel">
+        <div class="panel-header">
+          <div class="panel-title agent-profile">
+            <div class="agent-avatar">AI</div>
+            <span>Physical AI Assistant</span>
+          </div>
+        </div>
+        
+        <div class="chat-history" id="chat-messages-container">
+          <div class="chat-message agent">
+            <span class="message-sender">Physical AI Agent</span>
+            <div class="message-bubble">
+              안녕하세요, 정구영 엔지니어님! 간소화된 <strong>PhyAIMat</strong> 개발 환경입니다. 
+              GPLC/CNT 물리 가중치 튜닝이나 <code>build.gradle</code> 디펜던시 컴파일 설정을 물어보세요.
+            </div>
+          </div>
         </div>
 
-      </div>
-    </footer>
+        <div class="chat-suggestions">
+          <div class="suggestion-pill" data-prompt="CNT 뼈대와 GPLC 근육 강도를 80%로 최적화해줘.">Optimize specifications</div>
+          <div class="suggestion-pill" data-prompt="GPLC 액추에이터 활성화 파이썬 코드 생성해줘.">GPLC Actuator Code</div>
+        </div>
+
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chat-user-input" placeholder="AI 에이전트 지시 입력...">
+          <button class="chat-send-btn" id="chat-send-btn">
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+        </div>
+      </section>
+
+    </aside>
 
   </div>
 
@@ -522,7 +417,7 @@
     </div>
   </div>
 
-  <!-- Main JavaScript App Logic -->
+  <!-- Main JavaScript Logic -->
   <script src="app.js"></script>
 </body>
 </html>
