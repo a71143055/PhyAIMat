@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhyAIMat | Physical AI Engineer Coding IDE</title>
+  <meta name="description" content="AI Agent Coding IDE for GPLC, CNT materials, and Robotics simulation design.">
+  <link rel="stylesheet" href="index.css">
+  <!-- FontAwesome for high-quality developer icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Upper Menu Bar -->
+  <header>
+    <div class="logo-section">
+      <div class="logo-icon">P</div>
+      <span class="logo-text">PhyAIMat</span>
+      <span class="logo-badge">Physical AI IDE</span>
+    </div>
+    
+    <div class="menu-items">
+      <button class="menu-btn" id="menu-file">File</button>
+      <button class="menu-btn" id="menu-edit">Edit</button>
+      <button class="menu-btn" id="menu-selection">Selection</button>
+      <button class="menu-btn" id="menu-view">View</button>
+      <button class="menu-btn" id="menu-run">Run</button>
+      <button class="menu-btn" id="menu-terminal">Terminal</button>
+      <button class="menu-btn" id="menu-help">Help</button>
+    </div>
+    
+    <div class="status-indicators">
+      <div class="indicator" id="status-isaac">
+        <span class="indicator-dot active" id="dot-isaac"></span>
+        <span>Isaac Sim: Connected</span>
+      </div>
+      <div class="indicator" id="status-git">
+        <i class="fa-brands fa-git-alt" style="color: #f05032;"></i>
+        <span>main</span>
+      </div>
+      <div class="github-section">
+        <button class="github-btn" id="github-auth-btn">
+          <i class="fa-brands fa-github"></i> <span id="github-auth-text">Github Log In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GitHub Actions exe compile notification overlay -->
+  <div class="gha-overlay" id="gha-runner">
+    <div class="gha-spinner"></div>
+    <span>GitHub Actions: Compiling <strong>robot_controller.exe</strong> ...</span>
+  </div>
+
+  <!-- App Workspace Grid -->
+  <div class="app-container">
+    
+    <!-- Left Sidebar: File Explorer & Material Configurations -->
+    <aside class="sidebar-left">
+      
+      <!-- File Explorer -->
+      <div class="file-explorer glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-regular fa-folder-open"></i> File Explorer
+          </div>
+          <div class="explorer-actions">
+            <button class="explorer-btn" id="new-file-btn" title="New File"><i class="fa-solid fa-file-circle-plus"></i></button>
+            <button class="explorer-btn" id="new-folder-btn" title="New Folder"><i class="fa-solid fa-folder-plus"></i></button>
+            <button class="explorer-btn" id="refresh-explorer-btn" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+        </div>
+        <div class="panel-content">
+          <ul class="file-tree" id="file-tree-root">
+            <!-- Simulated File Tree -->
+            <li class="tree-item active" data-file="main.py">
+              <div class="tree-item-meta">
+                <i class="item-icon file-py fa-brands fa-python"></i>
+                <span class="item-name">main.py</span>
+              </div>
+              <div class="tree-item-actions">
+                <button class="delete-file-btn" data-target="main.py"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </li>
+            <li class="tree-item" data-file="muscle_actuator.gplc">
+              <div class="tree-item-meta">
+                <i class="item-icon file-gplc fa-solid fa-atom"></i>
+                <span class="item-name">muscle_actuator.gplc</span>
+              </div>
+              <div class="tree-item-actions">
+                <button class="delete-file-btn" data-target="muscle_actuator.gplc"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </li>
+            <li class="tree-item" data-file="carbon_chassis.cnt">
+              <div class="tree-item-meta">
+                <i class="item-icon file-cnt fa-solid fa-circle-nodes"></i>
+                <span class="item-name">carbon_chassis.cnt</span>
+              </div>
+              <div class="tree-item-actions">
+                <button class="delete-file-btn" data-target="carbon_chassis.cnt"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </li>
+            <li class="tree-item" data-file="isaac_bridge.py">
+              <div class="tree-item-meta">
+                <i class="item-icon file-py fa-brands fa-python"></i>
+                <span class="item-name">isaac_bridge.py</span>
+              </div>
+              <div class="tree-item-actions">
+                <button class="delete-file-btn" data-target="isaac_bridge.py"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </li>
+            <li class="tree-item" data-file="physics_settings.json">
+              <div class="tree-item-meta">
+                <i class="item-icon file-json fa-regular fa-file-code"></i>
+                <span class="item-name">physics_settings.json</span>
+              </div>
+              <div class="tree-item-actions">
+                <button class="delete-file-btn" data-target="physics_settings.json"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Material Properties Configuration Panel (GPLC & CNT) -->
+      <div class="material-panel glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-sliders"></i> Material Synth
+          </div>
+        </div>
+        <div class="panel-content">
+          <div class="material-sliders">
+            <!-- GPLC Alignment -->
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>GPLC Alignment (Liquid Crystal)</span>
+                <span id="val-gplc-align">65%</span>
+              </div>
+              <input type="range" class="slider-input purple-slider" id="slider-gplc-align" min="0" max="100" value="65">
+            </div>
+
+            <!-- GPLC Flex Elasticity -->
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>GPLC Elastic Modulus</span>
+                <span id="val-gplc-elastic">4.2 GPa</span>
+              </div>
+              <input type="range" class="slider-input purple-slider" id="slider-gplc-elastic" min="10" max="100" value="42">
+            </div>
+
+            <!-- CNT Framework Density -->
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>CNT Density (Skeletal Structure)</span>
+                <span id="val-cnt-density">82%</span>
+              </div>
+              <input type="range" class="slider-input" id="slider-cnt-density" min="0" max="100" value="82">
+            </div>
+
+            <!-- CNT Alignment -->
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>CNT Tension Vector</span>
+                <span id="val-cnt-tension">120 MPa</span>
+              </div>
+              <input type="range" class="slider-input" id="slider-cnt-tension" min="10" max="250" value="120">
+            </div>
+
+            <!-- Matrix Resolution -->
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Matrix Mesh Detail</span>
+                <span id="val-matrix-detail">High</span>
+              </div>
+              <div class="material-swatches">
+                <button class="swatch-btn" id="mesh-low">Low</button>
+                <button class="swatch-btn active" id="mesh-med">Medium</button>
+                <button class="swatch-btn cyan-swatch" id="mesh-high">High</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Workspace: Split Code Editor and 3D Simulation Design Canvas -->
+    <main class="center-workspace">
+      
+      <!-- Code Editor (Developing Screen) -->
+      <section class="code-editor glass-panel">
+        <div class="editor-tabs">
+          <div class="editor-tab active" id="editor-tab-file">main.py</div>
+        </div>
+        <div class="editor-area">
+          <div class="line-numbers" id="line-numbers">
+            <!-- Driven by JS -->
+          </div>
+          <div class="code-content" id="code-box" contenteditable="true" spellcheck="false">
+            <!-- Python or material control code loaded by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Design Screen (3D Visualizer Canvas) -->
+      <section class="design-screen glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-cube"></i> Design Screen (3D Simulation)
+          </div>
+          <div class="design-actions">
+            <button class="print-btn" id="btn-3d-print">
+              <i class="fa-solid fa-print"></i> 3D Print Design
+            </button>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <div class="print-progress-bar" id="print-progress"></div>
+          
+          <canvas id="design-canvas"></canvas>
+
+          <div class="canvas-legend">
+            <div class="legend-item">
+              <div class="legend-color cnt"></div>
+              <span>CNT Skeleton (Carbon Nano Tube)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color gplc"></div>
+              <span>GPLC Muscle (Graphene Polymer)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color matrix"></div>
+              <span>Matrix Interlock Node</span>
+            </div>
+          </div>
+
+          <div class="canvas-overlay-controls">
+            <button class="control-btn active" id="view-cnt" title="Toggle CNT Nodes"><i class="fa-solid fa-circle-nodes"></i></button>
+            <button class="control-btn active" id="view-gplc" title="Toggle GPLC Muscles"><i class="fa-solid fa-atom"></i></button>
+            <button class="control-btn active" id="view-matrix" title="Toggle Matrix Grid"><i class="fa-solid fa-grid-2"></i>M</button>
+            <button class="control-btn" id="view-auto-rotate" title="Auto-Rotate View"><i class="fa-solid fa-arrows-spin"></i></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Sidebar: Agent Chatbot AI -->
+    <aside class="sidebar-right glass-panel">
+      <div class="agent-chatbot">
+        <div class="panel-header">
+          <div class="panel-title agent-profile">
+            <div class="agent-avatar">AI</div>
+            <span>Agent Chatbot AI</span>
+          </div>
+          <span style="font-size: 11px; color: var(--color-success); font-weight: 500;">
+            <i class="fa-solid fa-bolt"></i> ONLINE
+          </span>
+        </div>
+        
+        <!-- Chat History -->
+        <div class="chat-history" id="chat-messages-container">
+          <!-- Welcome Message -->
+          <div class="chat-message agent">
+            <span class="message-sender">Physical AI Agent</span>
+            <div class="message-bubble">
+              안녕하세요, 정구영 엔지니어님! <strong>PhyAIMat</strong> 개발 환경에 오신 것을 환영합니다.<br><br>
+              저는 하드웨어 및 소프트웨어 디자인을 돕는 Physical AI Agent입니다. 
+              GPLC 및 CNT 기반의 로봇 구조 설계, 3D 프린팅 설정, 또는 <code>Isaac Sim</code>과의 연동 스크립트에 관해 물어보세요.
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Predefined Suggestions -->
+        <div class="chat-suggestions">
+          <div class="suggestion-pill" data-prompt="GPLC 액추에이터 활성화 파이썬 코드 생성해줘.">GPLC Actuator Code</div>
+          <div class="suggestion-pill" data-prompt="CNT 뼈대와 GPLC 근육 강도를 80%로 최적화해줘.">Optimize Material Specs</div>
+          <div class="suggestion-pill" data-prompt="Isaac Sim 물리 가중치 테스트해줘.">Isaac Sim physics test</div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chat-user-input" placeholder="에이전트에게 지시를 입력하세요 (예: 3D 프린터 소요 시간 계산)...">
+          <button class="chat-send-btn" id="chat-send-btn">
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Panel: Console logs & Terminal -->
+    <footer class="bottom-panel glass-panel">
+      <div class="console-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-terminal"></i> Bottom Prompt Page (Console)
+          </div>
+          <div class="console-actions">
+            <div class="console-tabs">
+              <span class="console-tab active" id="tab-terminal">Terminal</span>
+              <span class="console-tab" id="tab-gha">Github Actions</span>
+              <span class="console-tab" id="tab-isaac-logs">Isaac Sim Logs</span>
+            </div>
+            <button class="explorer-btn" id="clear-console-btn" title="Clear Console"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+        
+        <!-- Terminal Lines Container -->
+        <div class="terminal-container" id="terminal-screen">
+          <div class="terminal-line command">
+            <span class="terminal-prefix">&gt;</span> python init_phy_ai_engine.py
+          </div>
+          <div class="terminal-line info">
+            <span class="terminal-prefix">[INFO]</span> Initializing Physical AI Matrix design space...
+          </div>
+          <div class="terminal-line success">
+            <span class="terminal-prefix">[SUCCESS]</span> GPLC &amp; CNT Materials simulation engine loaded.
+          </div>
+          <div class="terminal-line success">
+            <span class="terminal-prefix">[SUCCESS]</span> Connected to Isaac Sim simulator on localhost:30000
+          </div>
+          <div class="terminal-line warning">
+            <span class="terminal-prefix">[WARN]</span> Github actions workflow: .github/workflows/deploy.yml matches no previous runs.
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-prefix">[SYSTEM]</span> Ready to design, print, and control.
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Github Auth Modal -->
+  <div class="modal-overlay" id="github-modal">
+    <div class="login-modal">
+      <div class="login-modal-logo">
+        <i class="fa-brands fa-github"></i>
+      </div>
+      <h3>Github에 로그인</h3>
+      <p>Github 계정과 연동하여 <strong>PhyAIMat</strong> 프로젝트를 불러오고 Github Actions 빌드를 연동합니다.</p>
+      
+      <div class="login-input-group">
+        <label for="git-username">Username or email</label>
+        <input type="text" class="login-input" id="git-username" value="jeong-guyoung">
+      </div>
+      <div class="login-input-group">
+        <label for="git-pat">Personal Access Token (PAT)</label>
+        <input type="password" class="login-input" id="git-pat" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="modal-cancel-btn">취소</button>
+        <button class="modal-btn primary" id="modal-login-btn">연동하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
