@@ -1,0 +1,22 @@
+{
+  "name": "PhyAIMat | Physical AI Developer IDE",
+  "short_name": "PhyAIMat",
+  "description": "Android Studio spec based Physical AI Engineer coding IDE for GPLC, CNT and Robotics.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#9d4edd",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
